@@ -11,12 +11,12 @@ npm install border-beam
 ## Quick start
 
 ```tsx
-import { BorderBeam } from 'border-beam';
+import { BorderBeam } from "border-beam";
 
 function App() {
   return (
     <BorderBeam>
-      <div style={{ padding: 32, borderRadius: 16, background: '#1d1d1d' }}>
+      <div style={{ padding: 32, borderRadius: 16, background: "#1d1d1d" }}>
         Your content here
       </div>
     </BorderBeam>
@@ -62,7 +62,7 @@ Both pulse types support all color variants, `strength`, `theme`, and the breath
 speed via `duration` (defaults to `2.3`).
 
 > **`pulse-outside` requires an opaque wrapped child.** The colorful core and halo
-> render *behind* your content (`z-index: -1`) and bloom outward, so only the part
+> render _behind_ your content (`z-index: -1`) and bloom outward, so only the part
 > that spills beyond the element shows. If your child is transparent, the inner glow
 > will show through. The wrapper uses `overflow: visible`, so make sure the
 > surrounding layout has room (or `overflow: visible`) for the halo to spill.
@@ -75,7 +75,7 @@ speed via `duration` (defaults to `2.3`).
 
 ## Color variants
 
-Four color palettes are available:
+Four built-in color palettes are available:
 
 ```tsx
 <BorderBeam colorVariant="colorful" />  {/* Rainbow spectrum (default) */}
@@ -85,6 +85,40 @@ Four color palettes are available:
 ```
 
 All variants except `mono` animate through a hue-shift cycle.
+
+### Custom colors
+
+You can provide your own brand colors using the `customColors` prop. Pass an array of 2-10 CSS color strings (hex, rgb, hsl). The colors will be automatically distributed across the gradient system:
+
+```tsx
+{
+  /* Brand colors example */
+}
+<BorderBeam customColors={["#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A"]}>
+  <Card />
+</BorderBeam>;
+
+{
+  /* Monochrome brand */
+}
+<BorderBeam customColors={["#1a1a1a", "#4a4a4a", "#7a7a7a"]}>
+  <Card />
+</BorderBeam>;
+
+{
+  /* Works with other props */
+}
+<BorderBeam
+  customColors={["#FF5733", "#33FF57", "#3357FF"]}
+  size="pulse-inner"
+  strength={0.8}
+  brightness={1.5}
+>
+  <Card />
+</BorderBeam>;
+```
+
+When `customColors` is provided, it overrides the `colorVariant` palette. The `brightness`, `saturation`, and `hueRange` props still apply to custom colors, allowing further fine-tuning of the effect.
 
 ## Theme
 
@@ -101,7 +135,9 @@ Adapts beam colors for dark or light backgrounds:
 Control the overall intensity of the effect without affecting the wrapped content:
 
 ```tsx
-<BorderBeam strength={0.7}>  {/* 70% intensity */}
+<BorderBeam strength={0.7}>
+  {" "}
+  {/* 70% intensity */}
   <Card />
 </BorderBeam>
 ```
@@ -115,31 +151,32 @@ Toggle the animation on and off with smooth fade transitions:
 ```tsx
 const [active, setActive] = useState(true);
 
-<BorderBeam active={active} onDeactivate={() => console.log('faded out')}>
+<BorderBeam active={active} onDeactivate={() => console.log("faded out")}>
   <Card />
-</BorderBeam>
+</BorderBeam>;
 ```
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `children` | `ReactNode` | — | Content to wrap |
-| `size` | `'sm' \| 'md' \| 'line' \| 'pulse-outside' \| 'pulse-inner'` | `'md'` | Size/type preset |
-| `colorVariant` | `'colorful' \| 'mono' \| 'ocean' \| 'sunset'` | `'colorful'` | Color palette |
-| `theme` | `'dark' \| 'light' \| 'auto'` | `'dark'` | Background adaptation |
-| `strength` | `number` | `1` | Effect opacity (0–1), only affects the beam layers |
-| `duration` | `number` | `1.96` / `3.1` / `2.3` | Animation cycle duration in seconds (rotate / line / pulse) |
-| `active` | `boolean` | `true` | Whether the animation is playing |
-| `borderRadius` | `number` | auto-detected | Custom border radius in px |
-| `brightness` | `number` | per-type (`1.3`) | Glow brightness multiplier; falls back to the type's preset default |
-| `saturation` | `number` | `1.2` | Glow saturation multiplier |
-| `hueRange` | `number` | `30` | Hue rotation range in degrees |
-| `staticColors` | `boolean` | `false` | Disable hue-shift animation |
-| `className` | `string` | — | Additional class on the wrapper |
-| `style` | `CSSProperties` | — | Additional inline styles on the wrapper |
-| `onActivate` | `() => void` | — | Called when fade-in completes |
-| `onDeactivate` | `() => void` | — | Called when fade-out completes |
+| Prop           | Type                                                         | Default                | Description                                                                                 |
+| -------------- | ------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------- |
+| `children`     | `ReactNode`                                                  | —                      | Content to wrap                                                                             |
+| `size`         | `'sm' \| 'md' \| 'line' \| 'pulse-outside' \| 'pulse-inner'` | `'md'`                 | Size/type preset                                                                            |
+| `colorVariant` | `'colorful' \| 'mono' \| 'ocean' \| 'sunset'`                | `'colorful'`           | Color palette                                                                               |
+| `customColors` | `string[]`                                                   | —                      | Custom color array (2-10 colors in any CSS format). When provided, overrides `colorVariant` |
+| `theme`        | `'dark' \| 'light' \| 'auto'`                                | `'dark'`               | Background adaptation                                                                       |
+| `strength`     | `number`                                                     | `1`                    | Effect opacity (0–1), only affects the beam layers                                          |
+| `duration`     | `number`                                                     | `1.96` / `3.1` / `2.3` | Animation cycle duration in seconds (rotate / line / pulse)                                 |
+| `active`       | `boolean`                                                    | `true`                 | Whether the animation is playing                                                            |
+| `borderRadius` | `number`                                                     | auto-detected          | Custom border radius in px                                                                  |
+| `brightness`   | `number`                                                     | per-type (`1.3`)       | Glow brightness multiplier; falls back to the type's preset default                         |
+| `saturation`   | `number`                                                     | `1.2`                  | Glow saturation multiplier                                                                  |
+| `hueRange`     | `number`                                                     | `30`                   | Hue rotation range in degrees                                                               |
+| `staticColors` | `boolean`                                                    | `false`                | Disable hue-shift animation                                                                 |
+| `className`    | `string`                                                     | —                      | Additional class on the wrapper                                                             |
+| `style`        | `CSSProperties`                                              | —                      | Additional inline styles on the wrapper                                                     |
+| `onActivate`   | `() => void`                                                 | —                      | Called when fade-in completes                                                               |
+| `onDeactivate` | `() => void`                                                 | —                      | Called when fade-out completes                                                              |
 
 All standard `HTMLDivElement` attributes are also forwarded to the wrapper.
 

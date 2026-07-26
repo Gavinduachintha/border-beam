@@ -10,34 +10,44 @@ import {
   type ForwardedRef,
   type AnimationEvent,
   type MutableRefObject,
-} from 'react';
-import type { BorderBeamProps, BorderBeamTheme } from './types';
-import { sizePresets, sizeThemePresets, generateBeamCSS, getPulseDriverConfig } from './styles';
-import { registerPulseInstance } from './pulseDriver';
+} from "react";
+import type { BorderBeamProps, BorderBeamTheme } from "./types";
+import {
+  sizePresets,
+  sizeThemePresets,
+  generateBeamCSS,
+  getPulseDriverConfig,
+} from "./styles";
+import { registerPulseInstance } from "./pulseDriver";
 
-function useSystemTheme(): 'dark' | 'light' {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window === 'undefined') return 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+function useSystemTheme(): "dark" | "light" {
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    if (typeof window === "undefined") return "dark";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
   });
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = (e: MediaQueryListEvent) => {
-      setTheme(e.matches ? 'dark' : 'light');
+      setTheme(e.matches ? "dark" : "light");
     };
 
-    mediaQuery.addEventListener('change', handler);
-    return () => mediaQuery.removeEventListener('change', handler);
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
   }, []);
 
   return theme;
 }
 
-function resolveTheme(theme: BorderBeamTheme, systemTheme: 'dark' | 'light'): 'dark' | 'light' {
-  return theme === 'auto' ? systemTheme : theme;
+function resolveTheme(
+  theme: BorderBeamTheme,
+  systemTheme: "dark" | "light",
+): "dark" | "light" {
+  return theme === "auto" ? systemTheme : theme;
 }
 
 /**
@@ -54,9 +64,9 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
   function BorderBeam(
     {
       children,
-      size = 'md',
-      colorVariant = 'colorful',
-      theme = 'dark',
+      size = "md",
+      colorVariant = "colorful",
+      theme = "dark",
       staticColors = false,
       duration,
       active = true,
@@ -65,6 +75,7 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
       saturation,
       hueRange = 30,
       strength = 1,
+      customColors,
       className,
       style,
       onActivate,
@@ -72,10 +83,10 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
       onAnimationEnd: consumerOnAnimationEnd,
       ...props
     }: BorderBeamProps,
-    ref: ForwardedRef<HTMLDivElement>
+    ref: ForwardedRef<HTMLDivElement>,
   ) {
     const baseId = useId();
-    const id = baseId.replace(/:/g, '-');
+    const id = baseId.replace(/:/g, "-");
     const systemTheme = useSystemTheme();
     const internalRef = useRef<HTMLDivElement>(null);
 
@@ -83,7 +94,10 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     const [isFading, setIsFading] = useState(false);
     const [isVisible, setIsVisible] = useState(true);
     const [detectedRadius, setDetectedRadius] = useState<number | null>(null);
-    const [pulseGlowScale, setPulseGlowScale] = useState<{ x: number; y: number }>({ x: 1, y: 1 });
+    const [pulseGlowScale, setPulseGlowScale] = useState<{
+      x: number;
+      y: number;
+    }>({ x: 1, y: 1 });
 
     // Auto-detect child border radius when no explicit value is provided
     useEffect(() => {
@@ -122,14 +136,14 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     // their logical active/fading state, so it never fires onActivate/onDeactivate.
     useEffect(() => {
       const el = internalRef.current;
-      if (!el || typeof IntersectionObserver === 'undefined') return;
+      if (!el || typeof IntersectionObserver === "undefined") return;
 
       const observer = new IntersectionObserver(
-        entries => {
+        (entries) => {
           for (const entry of entries) setIsVisible(entry.isIntersecting);
         },
         // Start animating slightly before the element scrolls into view.
-        { rootMargin: '256px' }
+        { rootMargin: "256px" },
       );
 
       observer.observe(el);
@@ -140,7 +154,7 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     // element (~350x140). Measure the actual wrapped element and scale the glow
     // per-axis so the halo grows/shrinks to fit any component it's applied to.
     useEffect(() => {
-      if (size !== 'pulse-outside') {
+      if (size !== "pulse-outside") {
         setPulseGlowScale({ x: 1, y: 1 });
         return;
       }
@@ -154,7 +168,8 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
       // with generous bounds to avoid degenerate geometry at the extremes.
       const MIN_SCALE = 0.35;
       const MAX_SCALE = 4;
-      const clamp = (value: number) => Math.max(MIN_SCALE, Math.min(MAX_SCALE, value));
+      const clamp = (value: number) =>
+        Math.max(MIN_SCALE, Math.min(MAX_SCALE, value));
 
       const measure = () => {
         const child = el.firstElementChild as HTMLElement | null;
@@ -163,11 +178,13 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
         if (!rect.width || !rect.height) return;
         const x = +clamp(rect.width / REF_WIDTH).toFixed(3);
         const y = +clamp(rect.height / REF_HEIGHT).toFixed(3);
-        setPulseGlowScale(prev => (prev.x === x && prev.y === y ? prev : { x, y }));
+        setPulseGlowScale((prev) =>
+          prev.x === x && prev.y === y ? prev : { x, y },
+        );
       };
 
       measure();
-      if (typeof ResizeObserver === 'undefined') return;
+      if (typeof ResizeObserver === "undefined") return;
 
       const child = el.firstElementChild as HTMLElement | null;
       if (!child) return;
@@ -181,31 +198,33 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
       (e: AnimationEvent<HTMLDivElement>) => {
         const animationName = e.animationName;
 
-        if (animationName.includes('fade-out')) {
+        if (animationName.includes("fade-out")) {
           setIsActive(false);
           setIsFading(false);
           onDeactivate?.();
-        } else if (animationName.includes('fade-in')) {
+        } else if (animationName.includes("fade-in")) {
           onActivate?.();
         }
 
         consumerOnAnimationEnd?.(e);
       },
-      [onActivate, onDeactivate, consumerOnAnimationEnd]
+      [onActivate, onDeactivate, consumerOnAnimationEnd],
     );
 
     const resolvedTheme = resolveTheme(theme, systemTheme);
     const themeConfig = sizeThemePresets[size][resolvedTheme];
     const sizeConfig = sizePresets[size];
 
-    const isPulse = size === 'pulse-inner' || size === 'pulse-outside';
+    const isPulse = size === "pulse-inner" || size === "pulse-outside";
 
-    const finalBorderRadius = customBorderRadius ?? detectedRadius ?? sizeConfig.borderRadius;
-    const finalDuration = duration ?? (size === 'line' ? 3.1 : isPulse ? 2.3 : 1.96);
+    const finalBorderRadius =
+      customBorderRadius ?? detectedRadius ?? sizeConfig.borderRadius;
+    const finalDuration =
+      duration ?? (size === "line" ? 3.1 : isPulse ? 2.3 : 1.96);
     const finalSaturation = saturation ?? themeConfig.saturation;
     const finalBrightness = brightnessProp ?? themeConfig.brightness ?? 1.3;
-    const finalHueRange = size === 'line' ? Math.min(hueRange, 13) : hueRange;
-    const finalStaticColors = colorVariant === 'mono' ? true : staticColors;
+    const finalHueRange = size === "line" ? Math.min(hueRange, 13) : hueRange;
+    const finalStaticColors = colorVariant === "mono" ? true : staticColors;
 
     const cssStyles = useMemo(
       () =>
@@ -226,6 +245,7 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
           hueRange: finalHueRange,
           theme: resolvedTheme,
           hairlineOpacity: themeConfig.hairlineOpacity,
+          customColors,
         }),
       [
         id,
@@ -244,16 +264,32 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
         finalSaturation,
         finalHueRange,
         resolvedTheme,
-      ]
+        customColors,
+      ],
     );
 
     // Runtime config for the JS breathing driver (null for non-pulse sizes).
     const driverConfig = useMemo(
       () =>
         isPulse
-          ? getPulseDriverConfig(size, resolvedTheme, finalDuration, finalHueRange, finalStaticColors, id)
+          ? getPulseDriverConfig(
+              size,
+              resolvedTheme,
+              finalDuration,
+              finalHueRange,
+              finalStaticColors,
+              id,
+            )
           : null,
-      [isPulse, size, resolvedTheme, finalDuration, finalHueRange, finalStaticColors, id]
+      [
+        isPulse,
+        size,
+        resolvedTheme,
+        finalDuration,
+        finalHueRange,
+        finalStaticColors,
+        id,
+      ],
     );
 
     // Drive the Pulse breathing from the shared, fps-capped rAF loop while the
@@ -266,8 +302,8 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
       if (!el) return;
 
       if (
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
       ) {
         return;
       }
@@ -278,20 +314,23 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     const setRefs = useCallback(
       (node: HTMLDivElement | null) => {
         (internalRef as MutableRefObject<HTMLDivElement | null>).current = node;
-        if (typeof ref === 'function') {
+        if (typeof ref === "function") {
           ref(node);
         } else if (ref) {
           (ref as MutableRefObject<HTMLDivElement | null>).current = node;
         }
       },
-      [ref]
+      [ref],
     );
 
     const mergedStyle = {
       ...(style ?? {}),
-      '--beam-strength': Math.max(0, Math.min(1, strength)),
-      ...(size === 'pulse-outside'
-        ? { '--pulse-glow-sx': pulseGlowScale.x, '--pulse-glow-sy': pulseGlowScale.y }
+      "--beam-strength": Math.max(0, Math.min(1, strength)),
+      ...(size === "pulse-outside"
+        ? {
+            "--pulse-glow-sx": pulseGlowScale.x,
+            "--pulse-glow-sy": pulseGlowScale.y,
+          }
         : {}),
     } as CSSProperties;
 
@@ -302,9 +341,9 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
           {...props}
           ref={setRefs}
           data-beam={id}
-          data-active={isActive && !isFading ? '' : undefined}
-          data-fading={isFading ? '' : undefined}
-          data-paused={isActive && !isFading && !isVisible ? '' : undefined}
+          data-active={isActive && !isFading ? "" : undefined}
+          data-fading={isFading ? "" : undefined}
+          data-paused={isActive && !isFading && !isVisible ? "" : undefined}
           className={className}
           style={mergedStyle}
           onAnimationEnd={handleAnimationEnd}
@@ -314,7 +353,7 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
         </div>
       </>
     );
-  }
+  },
 );
 
 export default BorderBeam;

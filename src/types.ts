@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, HTMLAttributes } from 'react';
+import type { CSSProperties, ReactNode, HTMLAttributes } from "react";
 
 /**
  * Size/type preset for the border beam effect
@@ -12,12 +12,17 @@ import type { CSSProperties, ReactNode, HTMLAttributes } from 'react';
  * - 'pulse-outside': Glow blooms OUTWARD beyond the element (uncropped halo)
  * - 'pulse-inner': Glow breathes contained within the element's border
  */
-export type BorderBeamSize = 'sm' | 'md' | 'line' | 'pulse-outside' | 'pulse-inner';
+export type BorderBeamSize =
+  | "sm"
+  | "md"
+  | "line"
+  | "pulse-outside"
+  | "pulse-inner";
 
 /**
  * Theme mode for adapting beam colors to background
  */
-export type BorderBeamTheme = 'dark' | 'light' | 'auto';
+export type BorderBeamTheme = "dark" | "light" | "auto";
 
 /**
  * Color variant for the beam effect
@@ -26,7 +31,7 @@ export type BorderBeamTheme = 'dark' | 'light' | 'auto';
  * - 'ocean': Blue and purple tones
  * - 'sunset': Warm orange, yellow, and red tones
  */
-export type BorderBeamColorVariant = 'colorful' | 'mono' | 'ocean' | 'sunset';
+export type BorderBeamColorVariant = "colorful" | "mono" | "ocean" | "sunset";
 
 /**
  * Configuration for a size preset
@@ -60,7 +65,10 @@ export interface ThemeColors {
 /**
  * Props for the BorderBeam component
  */
-export interface BorderBeamProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+export interface BorderBeamProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children"
+> {
   /** Content to wrap with the border beam effect */
   children: ReactNode;
 
@@ -81,6 +89,20 @@ export interface BorderBeamProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    * @default 'colorful'
    */
   colorVariant?: BorderBeamColorVariant;
+
+  /**
+   * Custom color array for brand-specific colors.
+   * When provided, overrides the colorVariant palette.
+   * Provide 2-10 colors in any CSS format (hex, rgb, hsl).
+   * Colors will be automatically distributed across the gradient positions.
+   *
+   * @example
+   * ```tsx
+   * customColors={['#FF5733', '#33FF57', '#3357FF']}
+   * customColors={['rgb(255, 87, 51)', 'rgb(51, 255, 87)', 'rgb(51, 87, 255)']}
+   * ```
+   */
+  customColors?: string[];
 
   /**
    * Theme mode - adapts beam/glow colors for dark or light backgrounds
